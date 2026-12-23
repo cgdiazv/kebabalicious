@@ -2,7 +2,10 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #1c1917;
+  --brand-red: #d91e26;
+  --brand-yellow: #facc15;
+  --brand-green: #2e6f2d;
 }
 
 @theme inline {
@@ -12,15 +15,206 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+/* Animaciones tipo Slider Revolution para el Hero */
+@keyframes rev-blob-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(130px, -24px, 0) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rev-mask-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rev-fade-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rev-pop-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rev-dish-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(110px, 34px, 0) scale(0.84) rotate(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes rev-ray-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.2);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rev-drop-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(-65px, -55px, 0) rotate(-18deg) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes rev-drop-apple {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -68px, 0) rotate(-16deg) scale(0.72);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes rev-rise-berry {
+  0% {
+    opacity: 0;
+    transform: translate3d(24px, 68px, 0) rotate(18deg) scale(0.72);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes rev-float-gentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(1.5deg);
+  }
+}
+
+.rev-blob-in {
+  opacity: 0;
+  animation: rev-blob-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+.rev-mask-up-1 {
+  opacity: 0;
+  animation: rev-mask-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+.rev-mask-up-2 {
+  opacity: 0;
+  animation: rev-mask-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
+}
+
+.rev-dish-in {
+  opacity: 0;
+  animation: rev-dish-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+.rev-fade-up {
+  opacity: 0;
+  animation: rev-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.72s both;
+}
+
+.rev-pop-in {
+  opacity: 0;
+  animation: rev-pop-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.92s both;
+}
+
+.rev-ray-pop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: rev-ray-pop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.rev-drop-left {
+  opacity: 0;
+  animation: rev-drop-left 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.08s both;
+}
+
+.rev-drop-apple {
+  opacity: 0;
+  animation: rev-drop-apple 0.72s cubic-bezier(0.34, 1.45, 0.64, 1) 1.26s both;
+}
+
+.rev-rise-berry {
+  opacity: 0;
+  animation: rev-rise-berry 0.72s cubic-bezier(0.34, 1.45, 0.64, 1) 1.44s both;
+}
+
+.rev-float-slow {
+  animation: rev-float-gentle 5.2s ease-in-out 1.9s infinite;
+}
+
+.rev-float-medium {
+  animation: rev-float-gentle 4.6s ease-in-out 2.1s infinite;
+}
+
+.rev-float-fast {
+  animation: rev-float-gentle 4.2s ease-in-out 2.3s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rev-blob-in,
+  .rev-mask-up-1,
+  .rev-mask-up-2,
+  .rev-dish-in,
+  .rev-fade-up,
+  .rev-pop-in,
+  .rev-ray-pop,
+  .rev-drop-left,
+  .rev-drop-apple,
+  .rev-rise-berry,
+  .rev-float-slow,
+  .rev-float-medium,
+  .rev-float-fast {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
