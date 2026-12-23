@@ -25,6 +25,14 @@ body {
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* Animaciones tipo Slider Revolution para el Hero */
 @keyframes rev-blob-in {
   0% {

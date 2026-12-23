@@ -182,7 +182,7 @@ export function ContactForm() {
               onChange={(e) => setForm({ ...form, nombre: e.target.value })}
               placeholder="Ej. María Fernanda López"
               aria-invalid={Boolean(errors.nombre)}
-              className="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50/70 px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#d91e26] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d91e26]/20 disabled:opacity-60"
+              className="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50/70 px-4 py-2.5 text-base text-stone-900 sm:text-sm placeholder:text-stone-400 focus:border-[#d91e26] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d91e26]/20 disabled:opacity-60"
             />
             {errors.nombre && (
               <p className="mt-1.5 text-xs font-medium text-[#d91e26]">
@@ -209,7 +209,7 @@ export function ContactForm() {
               onChange={(e) => setForm({ ...form, correo: e.target.value })}
               placeholder="tu@correo.com"
               aria-invalid={Boolean(errors.correo)}
-              className="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50/70 px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#d91e26] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d91e26]/20 disabled:opacity-60"
+              className="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50/70 px-4 py-2.5 text-base text-stone-900 sm:text-sm placeholder:text-stone-400 focus:border-[#d91e26] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d91e26]/20 disabled:opacity-60"
             />
             {errors.correo && (
               <p className="mt-1.5 text-xs font-medium text-[#d91e26]">
@@ -239,7 +239,7 @@ export function ContactForm() {
               value={form.telefono}
               onChange={(e) => setForm({ ...form, telefono: e.target.value })}
               placeholder="+504 9999-9999"
-              className="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50/70 px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#d91e26] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d91e26]/20 disabled:opacity-60"
+              className="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50/70 px-4 py-2.5 text-base text-stone-900 sm:text-sm placeholder:text-stone-400 focus:border-[#d91e26] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d91e26]/20 disabled:opacity-60"
             />
           </div>
 
@@ -256,7 +256,7 @@ export function ContactForm() {
               disabled={isSubmitting}
               value={form.asunto}
               onChange={(e) => setForm({ ...form, asunto: e.target.value })}
-              className="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50/70 px-4 py-2.5 text-sm text-stone-900 focus:border-[#d91e26] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d91e26]/20 disabled:opacity-60"
+              className="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50/70 px-4 py-2.5 text-base text-stone-900 sm:text-sm focus:border-[#d91e26] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d91e26]/20 disabled:opacity-60"
             >
               {SUBJECT_OPTIONS.map((option) => (
                 <option key={option} value={option}>
@@ -284,7 +284,7 @@ export function ContactForm() {
             onChange={(e) => setForm({ ...form, mensaje: e.target.value })}
             placeholder="Escríbenos tu consulta, pedido especial o detalles de tu evento..."
             aria-invalid={Boolean(errors.mensaje)}
-            className="mt-1.5 w-full resize-y rounded-xl border border-stone-300 bg-stone-50/70 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#d91e26] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d91e26]/20 disabled:opacity-60"
+            className="mt-1.5 w-full resize-y rounded-xl border border-stone-300 bg-stone-50/70 px-4 py-3 text-base text-stone-900 sm:text-sm placeholder:text-stone-400 focus:border-[#d91e26] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d91e26]/20 disabled:opacity-60"
           />
           {errors.mensaje && (
             <p className="mt-1.5 text-xs font-medium text-[#d91e26]">

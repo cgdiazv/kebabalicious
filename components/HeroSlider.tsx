@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type TouchEvent } from "react";
 
 const BURST_RAYS = [
   // 1. Trazo corto grueso a la izquierda
@@ -60,13 +63,139 @@ const BURST_RAYS = [
   },
 ];
 
+interface HeroSlide {
+  id: string;
+  label: string;
+  titleLine1: string;
+  titleLine2: string;
+  description: string;
+  ctaHref: string;
+  blobImage: string;
+  dishImage: string;
+  dishAlt: string;
+  dishAspectClass: string;
+  dishImageClass: string;
+  accentDotClass: string;
+  topAccent?: {
+    src: string;
+    wrapperClass: string;
+    sizes: string;
+  };
+  bottomAccent: {
+    src: string;
+    wrapperClass: string;
+    sizes: string;
+  };
+}
+
+const SLIDES: HeroSlide[] = [
+  {
+    id: "apple-berry-salad",
+    label: "Apple-Berry Salad",
+    titleLine1: "Apple-Berry",
+    titleLine2: "Salad",
+    description:
+      "Preparada con un mix de manzanas verdes y fresas en una cama de lechugas con nuestro nuevo aderezo Chia-Berry",
+    ctaHref: "/menu#kebabagreens",
+    blobImage: "/images/red-blob-shape.png",
+    dishImage: "/images/ensalada-copia.png",
+    dishAlt:
+      "Apple-Berry Salad con pollo a la parrilla, manzanas verdes, fresas y lechuga fresca",
+    dishAspectClass: "aspect-[1.65/1]",
+    dishImageClass:
+      "object-cover object-center drop-shadow-[0_26px_32px_rgba(0,0,0,0.24)]",
+    accentDotClass: "bg-[#c4221c]",
+    topAccent: {
+      src: "/images/green-apple.png",
+      wrapperClass:
+        "-top-2 left-4 h-20 w-24 sm:-top-4 sm:left-8 sm:h-24 sm:w-28 lg:-top-20 lg:-left-2 lg:h-28 lg:w-36",
+      sizes: "(max-width: 640px) 96px, 144px",
+    },
+    bottomAccent: {
+      src: "/images/strawberry.png",
+      wrapperClass:
+        "-bottom-8 right-10 h-20 w-20 sm:-bottom-10 sm:right-16 sm:h-24 sm:w-24 lg:-bottom-14 lg:right-20 lg:h-28 lg:w-28",
+      sizes: "(max-width: 640px) 80px, 112px",
+    },
+  },
+  {
+    id: "extreme-kebab",
+    label: "Extreme Kebab",
+    titleLine1: "Extreme",
+    titleLine2: "Kebab",
+    description:
+      "Cordero, chicken shawarma, falafel y papas fritas adentro con ingredientes clásicos y nuestra salsa especial en pan pita calientito",
+    ctaHref: "/menu#kebabafusions",
+    blobImage: "/images/green-blob-shape.png",
+    dishImage: "/images/extreme-kebab-cutout.png",
+    dishAlt:
+      "Extreme Kebab de Kebabalicious en bandeja amarilla con cordero, pollo, falafel, papas fritas y salsa de la casa",
+    dishAspectClass: "aspect-[1.62/1]",
+    dishImageClass:
+      "object-contain object-center drop-shadow-[0_26px_32px_rgba(0,0,0,0.26)]",
+    accentDotClass: "bg-[#2e6f2d]",
+    bottomAccent: {
+      src: "/images/delicious-text-yellow.png",
+      wrapperClass:
+        "-bottom-9 right-4 h-14 w-44 -rotate-6 sm:-bottom-11 sm:right-8 sm:h-16 sm:w-52 lg:-bottom-14 lg:right-8 lg:h-20 lg:w-64",
+      sizes: "(max-width: 640px) 176px, 256px",
+    },
+  },
+];
+
+const AUTOPLAY_MS = 5000;
+
 export function HeroSlider() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+
+  const goToNext = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % SLIDES.length);
+  }, []);
+
+  const goToPrev = useCallback(() => {
+    setActiveIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length);
+  }, []);
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(goToNext, AUTOPLAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, goToNext]);
+
+  function handleTouchStart(event: TouchEvent<HTMLElement>) {
+    touchStartX.current = event.touches[0]?.clientX ?? null;
+  }
+
+  function handleTouchEnd(event: TouchEvent<HTMLElement>) {
+    if (touchStartX.current === null) return;
+    const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+
+    if (Math.abs(delta) > 48) {
+      if (delta < 0) goToNext();
+      else goToPrev();
+    }
+  }
+
+  const slide = SLIDES[activeIndex];
+
   return (
     <section
-      aria-label="Destacado Apple-Berry Salad"
-      className="relative isolate flex min-h-[calc(100svh-6rem)] items-center overflow-hidden border-b border-stone-200/80 bg-[#faf8f3] sm:min-h-[calc(100svh-7rem)]"
+      aria-roledescription="carrusel"
+      aria-label="Destacados de Kebabalicious"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="group/slider relative isolate flex min-h-[calc(100svh-6rem)] items-center overflow-hidden border-b border-stone-200/80 bg-[#faf8f3] sm:min-h-[calc(100svh-7rem)]"
     >
-      {/* Fondo con textura irregular de salpicaduras */}
+      {/* Fondo común con textura irregular de salpicaduras */}
       <Image
         src="/images/hero-splatter-bg.jpg"
         alt=""
@@ -76,121 +205,179 @@ export function HeroSlider() {
         priority
       />
 
-      {/* Capa 1: Mancha roja orgánica derecha */}
-      <div className="rev-blob-in pointer-events-none absolute -right-12 -top-10 h-[56%] w-[78%] sm:-right-8 sm:-top-8 sm:h-[75%] sm:w-[60%] lg:-right-4 lg:-top-6 lg:h-[104%] lg:w-[54%] xl:w-[52%]">
-        <Image
-          src="/images/red-blob-shape.png"
-          alt=""
-          fill
-          className="object-contain object-right-top"
-          sizes="(max-width: 1024px) 75vw, 50vw"
-          priority
-        />
-      </div>
-
-      {/* Capa 8: Hojas de lechuga en esquina superior izquierda */}
-      <div className="rev-drop-left pointer-events-none absolute -top-2 left-2 z-10 h-28 w-28 sm:left-5 sm:h-36 sm:w-36 lg:left-7 lg:h-48 lg:w-48">
-        <div className="rev-float-slow relative h-full w-full">
+      {/* Capas animadas del slide activo */}
+      <div
+        key={slide.id}
+        className="relative flex min-h-[calc(100svh-6rem)] w-full items-center sm:min-h-[calc(100svh-7rem)]"
+      >
+        {/* Capa 1: Mancha orgánica derecha */}
+        <div className="rev-blob-in pointer-events-none absolute -right-12 -top-10 h-[56%] w-[78%] sm:-right-8 sm:-top-8 sm:h-[75%] sm:w-[60%] lg:-right-4 lg:-top-6 lg:h-[104%] lg:w-[54%] xl:w-[52%]">
           <Image
-            src="/images/lettuce-leaves.png"
+            src={slide.blobImage}
             alt=""
             fill
-            className="object-contain object-top"
-            sizes="(max-width: 640px) 112px, (max-width: 1024px) 144px, 192px"
+            className="object-contain object-right-top"
+            sizes="(max-width: 1024px) 75vw, 50vw"
             priority
           />
         </div>
-      </div>
 
-      {/* Contenido principal del slide */}
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-6 py-16 sm:px-10 lg:grid-cols-12 lg:gap-4 lg:px-12 lg:py-12">
-        {/* Columna izquierda: Título, descripción y CTA */}
-        <div className="order-2 flex flex-col items-start lg:order-1 lg:col-span-5 lg:col-start-2">
-          <h1 className="text-4xl font-black uppercase leading-[0.94] tracking-tight text-[#161616] sm:text-5xl lg:text-6xl xl:text-[64px]">
-            <span className="block overflow-hidden pb-1">
-              <span className="rev-mask-up-1 block">Apple-Berry</span>
-            </span>
-            <span className="block overflow-hidden pb-1">
-              <span className="rev-mask-up-2 block">Salad</span>
-            </span>
-          </h1>
-
-          <p className="rev-fade-up mt-4 max-w-md text-sm font-medium leading-relaxed text-stone-800 sm:text-base">
-            Preparada con un mix de manzanas verdes y fresas en una cama de
-            lechugas con nuestro nuevo aderezo Chia-Berry
-          </p>
-
-          <div className="rev-pop-in mt-7">
-            <Link
-              href="/menu#kebabagreens"
-              className="group inline-flex items-center gap-1.5 rounded-full bg-[#c4221c] px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition-all duration-200 hover:bg-[#a61b16] hover:shadow-md sm:px-7 sm:py-3 sm:text-sm"
-            >
-              <span>Ver Menú</span>
-              <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Columna derecha: Bowl de ensalada + rayos blancos + manzana verde + fresa */}
-        <div className="relative order-1 mx-auto flex w-full max-w-[600px] items-center justify-center pt-12 sm:max-w-[720px] lg:order-2 lg:col-span-6 lg:max-w-none lg:pt-8">
-          {/* Capa 9: Manzana verde arriba a la izquierda del bowl */}
-          <div className="rev-drop-apple pointer-events-none absolute -top-2 left-4 z-20 h-20 w-24 sm:-top-4 sm:left-8 sm:h-24 sm:w-28 lg:-top-20 lg:-left-2 lg:h-28 lg:w-36">
-            <div className="rev-float-medium relative h-full w-full">
-              <Image
-                src="/images/green-apple.png"
-                alt=""
-                fill
-                className="object-contain drop-shadow-md"
-                sizes="(max-width: 640px) 96px, 144px"
-                priority
-              />
-            </div>
-          </div>
-
-          {/* Capa 7: Rayos blancos gruesos y rústicos estilo pincelada sobre la ensalada */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 390 195"
-            fill="none"
-            className="pointer-events-none absolute -top-6 right-0 z-10 w-52 sm:-top-8 sm:right-2 sm:w-64 lg:-top-18 lg:-right-6 lg:w-76 xl:-top-22 xl:-right-8 xl:w-88"
-          >
-            {BURST_RAYS.map((ray, index) => (
-              <path
-                key={index}
-                d={ray.d}
-                fill="#ffffff"
-                className="rev-ray-pop"
-                style={{ animationDelay: ray.delay }}
-              />
-            ))}
-          </svg>
-
-          {/* Capa 4: Plato principal Apple-Berry Salad */}
-          <div className="rev-dish-in relative z-10 aspect-[1.65/1] w-[108%] shrink-0 sm:w-[112%] lg:w-[126%] xl:w-[134%]">
+        {/* Capa 8: Hojas de lechuga en esquina superior izquierda */}
+        <div className="rev-drop-left pointer-events-none absolute -top-2 left-2 z-10 h-28 w-28 sm:left-5 sm:h-36 sm:w-36 lg:left-7 lg:h-48 lg:w-48">
+          <div className="rev-float-slow relative h-full w-full">
             <Image
-              src="/images/ensalada-copia.png"
-              alt="Apple-Berry Salad con pollo a la parrilla, manzanas verdes, fresas y lechuga fresca"
+              src="/images/lettuce-leaves.png"
+              alt=""
               fill
-              className="object-cover object-center drop-shadow-[0_26px_32px_rgba(0,0,0,0.24)]"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 720px, 900px"
+              className="object-contain object-top"
+              sizes="(max-width: 640px) 112px, (max-width: 1024px) 144px, 192px"
               priority
             />
           </div>
+        </div>
 
-          {/* Capa 10: Fresa flotando en la parte inferior derecha */}
-          <div className="rev-rise-berry pointer-events-none absolute -bottom-8 right-10 z-20 h-20 w-20 sm:-bottom-10 sm:right-16 sm:h-24 sm:w-24 lg:-bottom-14 lg:right-20 lg:h-28 lg:w-28">
-            <div className="rev-float-fast relative h-full w-full">
+        {/* Contenido principal del slide */}
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-6 pb-20 pt-16 sm:px-10 lg:grid-cols-12 lg:gap-4 lg:px-12 lg:py-12">
+          {/* Columna izquierda: Título, descripción y CTA */}
+          <div className="order-2 flex flex-col items-start lg:order-1 lg:col-span-5 lg:col-start-2">
+            <h1 className="text-4xl font-black uppercase leading-[0.94] tracking-tight text-[#161616] sm:text-5xl lg:text-6xl xl:text-[64px]">
+              <span className="block overflow-hidden pb-1">
+                <span className="rev-mask-up-1 block">{slide.titleLine1}</span>
+              </span>
+              <span className="block overflow-hidden pb-1">
+                <span className="rev-mask-up-2 block">{slide.titleLine2}</span>
+              </span>
+            </h1>
+
+            <p className="rev-fade-up mt-4 max-w-md text-sm font-medium leading-relaxed text-stone-800 sm:text-base">
+              {slide.description}
+            </p>
+
+            <div className="rev-pop-in mt-7">
+              <Link
+                href={slide.ctaHref}
+                className="group inline-flex items-center gap-1.5 rounded-full bg-[#c4221c] px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition-all duration-200 hover:bg-[#a61b16] hover:shadow-md sm:px-7 sm:py-3 sm:text-sm"
+              >
+                <span>Ver Menú</span>
+                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Columna derecha: Plato principal + rayos blancos + acentos flotantes */}
+          <div className="relative order-1 mx-auto flex w-full max-w-[600px] items-center justify-center pt-12 sm:max-w-[720px] lg:order-2 lg:col-span-6 lg:max-w-none lg:pt-8">
+            {/* Capa 9 (opcional): Acento superior izquierdo */}
+            {slide.topAccent && (
+              <div
+                className={`rev-drop-apple pointer-events-none absolute z-20 ${slide.topAccent.wrapperClass}`}
+              >
+                <div className="rev-float-medium relative h-full w-full">
+                  <Image
+                    src={slide.topAccent.src}
+                    alt=""
+                    fill
+                    className="object-contain drop-shadow-md"
+                    sizes={slide.topAccent.sizes}
+                    priority
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Capa 7: Rayos blancos gruesos y rústicos estilo pincelada */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 390 195"
+              fill="none"
+              className="pointer-events-none absolute -top-6 right-0 z-10 w-52 sm:-top-8 sm:right-2 sm:w-64 lg:-top-18 lg:-right-6 lg:w-76 xl:-top-22 xl:-right-8 xl:w-88"
+            >
+              {BURST_RAYS.map((ray, index) => (
+                <path
+                  key={index}
+                  d={ray.d}
+                  fill="#ffffff"
+                  className="rev-ray-pop"
+                  style={{ animationDelay: ray.delay }}
+                />
+              ))}
+            </svg>
+
+            {/* Capa 4: Plato principal */}
+            <div
+              className={`rev-dish-in relative z-10 w-[108%] shrink-0 sm:w-[112%] lg:w-[126%] xl:w-[134%] ${slide.dishAspectClass}`}
+            >
               <Image
-                src="/images/strawberry.png"
-                alt=""
+                src={slide.dishImage}
+                alt={slide.dishAlt}
                 fill
-                className="object-contain drop-shadow-md"
-                sizes="(max-width: 640px) 80px, 112px"
+                className={slide.dishImageClass}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 720px, 900px"
                 priority
               />
             </div>
+
+            {/* Capa 10: Acento flotante inferior derecho */}
+            <div
+              className={`rev-rise-berry pointer-events-none absolute z-20 ${slide.bottomAccent.wrapperClass}`}
+            >
+              <div className="rev-float-fast relative h-full w-full">
+                <Image
+                  src={slide.bottomAccent.src}
+                  alt=""
+                  fill
+                  className="object-contain drop-shadow-md"
+                  sizes={slide.bottomAccent.sizes}
+                  priority
+                />
+              </div>
+            </div>
           </div>
         </div>
+      </div>
+
+      {/* Flechas laterales de navegación */}
+      <button
+        type="button"
+        onClick={goToPrev}
+        aria-label="Slide anterior"
+        className="absolute left-3 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-stone-800 shadow-md backdrop-blur-xs transition-all hover:bg-white hover:text-[#c4221c] focus:outline-none sm:inline-flex lg:left-5 lg:opacity-0 lg:group-hover/slider:opacity-100 lg:focus-visible:opacity-100"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </button>
+
+      <button
+        type="button"
+        onClick={goToNext}
+        aria-label="Siguiente slide"
+        className="absolute right-3 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-stone-800 shadow-md backdrop-blur-xs transition-all hover:bg-white hover:text-[#c4221c] focus:outline-none sm:inline-flex lg:right-5 lg:opacity-0 lg:group-hover/slider:opacity-100 lg:focus-visible:opacity-100"
+      >
+        <ChevronRight className="h-5 w-5" />
+      </button>
+
+      {/* Indicadores de slides */}
+      <div
+        role="tablist"
+        aria-label="Seleccionar slide"
+        className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-white/85 px-3.5 py-2 shadow-sm backdrop-blur-xs"
+      >
+        {SLIDES.map((item, idx) => {
+          const isActive = idx === activeIndex;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-label={`Ver ${item.label}`}
+              onClick={() => setActiveIndex(idx)}
+              className={`h-2.5 rounded-full transition-all duration-300 ${
+                isActive
+                  ? `w-8 ${item.accentDotClass}`
+                  : "w-2.5 bg-stone-300 hover:bg-stone-400"
+              }`}
+            />
+          );
+        })}
       </div>
     </section>
   );
